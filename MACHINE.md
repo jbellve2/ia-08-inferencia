@@ -36,3 +36,12 @@
   - Compute / activation buffers and runtime overhead: ~0.2-0.4 GiB.
   - **Total estimate: ~1.6-2.0 GiB** (conservative worst case with the 704 MiB KV bound: ~2.3 GiB), comfortably below the ~5.8-5.9 GiB available and leaving headroom for the existing Ollama process and system.
 - **Example command (for reference, not executed yet):** `docker run -d --name lfm3 --restart unless-stopped -p 8000:8000 -v <model-dir>:/models:ro ghcr.io/ggml-org/llama.cpp:server-v1.2.0 -m /models/LFM3-1.7B-Q4_K_M.gguf --jinja --reasoning off --reasoning-budget 0 -c 32768 --parallel 1 --host 0.0.0.0 --port 8000 --temp 0.1 --top-k 50 --repeat-penalty 1.1`
+
+## Deployed
+
+- **Date:** 2026-12-21
+- **Engine / version:** llama.cpp v1.2.0 (`ghcr.io/ggml-org/llama.cpp:server-v1.2.0`, CPU-only Docker image)
+- **Model (`/v1/models` id):** `/models/LFM3-1.7B-Q4_K_M.gguf`
+- **Port:** 8000 (published on `127.0.0.1:8000`)
+- **API key required:** no
+- **Test throughput:** 4.02 tokens/s (61 completion tokens in 14.93 s for the prompt "Write three sentences about the sea.")

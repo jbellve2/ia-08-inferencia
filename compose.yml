@@ -1,0 +1,51 @@
+services:
+  model-download:
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'test -f /models/LFM3-1.7B-Q4_K_M.gguf || (curl -fsSL --retry 5 -o /models/LFM3-1.7B-Q4_K_M.gguf.part https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf && echo "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4  /models/LFM3-1.7B-Q4_K_M.gguf.part" | sha256sum -c - && mv /models/LFM3-1.7B-Q4_K_M.gguf.part /models/LFM3-1.7B-Q4_K_M.gguf)'
+    volumes:
+      - llama-models:/models
+    restart: "no"
+
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
+    depends_on:
+      model-download:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - llama-models:/models:ro
+    command:
+      - "--model"
+      - "/models/LFM3-1.7B-Q4_K_M.gguf"
+      - "--jinja"
+      - "--reasoning"
+      - "off"
+      - "--reasoning-budget"
+      - "0"
+      - "--ctx-size"
+      - "32768"
+      - "--parallel"
+      - "1"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8000"
+      - "--temp"
+      - "0.1"
+      - "--top-k"
+      - "50"
+      - "--repeat-penalty"
+      - "1.1"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: "no"
+
+volumes:
+  llama-models:
